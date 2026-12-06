@@ -1,0 +1,64 @@
+{
+  "name": "levent-garten",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/with-env.mjs next dev --hostname 127.0.0.1",
+    "build": "node scripts/with-env.mjs next build",
+    "start": "node scripts/with-env.mjs next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts tests",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "cms:types": "node scripts/with-env.mjs payload generate:types",
+    "cms:importmap": "node scripts/with-env.mjs payload generate:importmap",
+    "cms:migrate": "node scripts/with-env.mjs payload migrate",
+    "cms:migrate:create": "node scripts/with-env.mjs payload migrate:create",
+    "seed": "node scripts/with-env.mjs tsx scripts/seed.ts",
+    "maintenance": "node scripts/with-env.mjs tsx scripts/maintenance.ts",
+    "launch:check": "node scripts/with-env.mjs tsx scripts/launch-check.ts",
+    "legal:prepare": "node scripts/with-env.mjs tsx scripts/prepare-legal-drafts.ts",
+    "media:import": "node scripts/with-env.mjs tsx scripts/import-project-media.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.1",
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/storage-s3": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "graphql": "^16.11.0",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "payload": "3.94.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.0",
+    "node": "24.22.3",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "overrides": {
+    "dompurify": "3.5.1",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  }
+}

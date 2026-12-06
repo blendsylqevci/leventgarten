@@ -1,0 +1,2 @@
+import { PageHero, EmptyState } from '@/components/ui'
+export default function NotFound() { return <><PageHero eyebrow="SEITE NICHT GEFUNDEN" title="Hier führt der Weg nicht weiter." breadcrumbs={[{ label: '404', href: '/' }]}/><section className="section"><EmptyState title="Lassen Sie uns den richtigen Weg finden.">Die gewünschte Seite ist nicht verfügbar. Über die Navigation finden Sie unsere aktuellen Informationen.</EmptyState></section></> }

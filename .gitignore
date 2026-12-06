@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.local/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+output/
+test-results/
+playwright-report/
+.DS_Store
+/Levent Punimet/
+/Levent Punimet - Web/
