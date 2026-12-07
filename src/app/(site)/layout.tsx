@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { metadataBase: new URL(siteURL), title: { default: 'Levent Garten | Garten- und Grundstückspflege in Ahrensburg', template: '%s | Levent Garten' }, description: 'Ihr Garten. Unsere Leidenschaft. Levent Garten in Ahrensburg – individuelle Anfragen für Gartenpflege und gepflegte Außenbereiche.', robots: { index: false, follow: false } }
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const [company, services, index] = await Promise.all([getCompany(), getServices(), canIndex()])
-  if (!isPreview && (!company.launchApproved || !company.legalApproved)) {
+  if (!isPreview && !company.launchApproved) {
     const whatsapp = whatsappURL(company.phone)
     return <html lang="de-DE"><body><main className="section" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
       <div className="wrap empty-state"><h1>Levent Garten</h1>

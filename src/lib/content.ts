@@ -10,7 +10,7 @@ export const getCMS = cache(() => getPayload({ config }))
 export const getCompany = cache(async () => (await getCMS()).findGlobal({ slug: 'company', depth: 1, draft: isPreview }))
 export const canIndex = cache(async () => {
   const c = await getCompany()
-  return process.env.SITE_LIVE === 'true' && !isPreview && Boolean(c.launchApproved && c.legalApproved)
+  return process.env.SITE_LIVE === 'true' && !isPreview && Boolean(c.launchApproved)
 })
 export const getServices = cache(async (): Promise<Service[]> => {
   const payload = await getCMS()

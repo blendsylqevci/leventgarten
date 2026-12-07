@@ -87,6 +87,7 @@ export default async function Page({ params, searchParams }: Props) {
     const legal = (await getPublished('legal-pages', true)).find(p => p.slug === page)
     const reviewed = legal?._status === 'published' && legal.ownerReviewed && legal.professionalReviewed
     const legalKind = page === 'impressum' ? 'impressum' : 'datenschutz'
+    if (!reviewed && !isPreview) return <><PageHero eyebrow="RECHTLICHE INFORMATIONEN" title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} breadcrumbs={[{ label: page === 'impressum' ? 'Impressum' : 'Datenschutz', href: `/${page}` }]}/><section className="section"><div className="wrap content-narrow"><h2>Diese Informationen werden derzeit ergänzt.</h2><p style={{ margin: '24px 0' }}>Die vollständigen Angaben stehen noch nicht zur Verfügung. Bei Fragen erreichen Sie uns über unsere Kontaktseite.</p><TextLink href="/kontakt">Kontakt aufnehmen</TextLink>{page === 'datenschutz' && <PrivacySettingsButton/>}</div></section></>
     const runtime = legalRuntime(company)
     return <><PageHero eyebrow="RECHTLICHE INFORMATIONEN" title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} breadcrumbs={[{ label: page === 'impressum' ? 'Impressum' : 'Datenschutz', href: `/${page}` }]}/>{reviewed ? <section className="section"><div className="wrap content-narrow"><Prose text={legal.body}/>{page === 'datenschutz' && <PrivacySettingsButton/>}</div></section> : <LegalContent kind={legalKind} company={company} config={runtime} cookieControl={<PrivacySettingsButton/>}/>}</>
   }
