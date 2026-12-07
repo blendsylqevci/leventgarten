@@ -15,6 +15,7 @@ vi.mock('@/lib/content', () => content)
 vi.mock('../../src/lib/content', () => content)
 vi.mock('@/lib/seo', async () => import('../../src/lib/seo'))
 vi.mock('@/lib/portfolio-visibility', async () => import('../../src/lib/portfolio-visibility'))
+vi.mock('@/lib/project-photos', async () => import('../../src/lib/project-photos'))
 import sitemap from '../../src/app/sitemap'
 import robots from '../../src/app/robots'
 
@@ -44,6 +45,15 @@ describe('crawl routes', () => {
   it('omits empty noindex overview pages', async () => {
     const urls = (await sitemap()).map(entry => new URL(entry.url).pathname)
     expect(urls).toEqual(['/', '/ueber-uns', '/kontakt', '/angebot-anfragen', '/einsatzgebiete'])
+  })
+
+  it('includes the photo gallery only when original project photos are published', async () => {
+    state.collections.projects = [{ id: 1, slug: 'fotos', title: 'Fotos', _status: 'draft', verified: true, imageRightsConfirmed: true, media: { id: 2, conceptual: false, url: '/api/media/file/photo.webp', alt: 'Originalaufnahme' } }]
+    expect((await sitemap()).map(entry => new URL(entry.url).pathname)).not.toContain('/galerie')
+    state.collections.projects[0]._status = 'published'
+    expect((await sitemap()).map(entry => new URL(entry.url).pathname)).toContain('/galerie')
+    state.collections.projects[0].imageRightsConfirmed = false
+    expect((await sitemap()).map(entry => new URL(entry.url).pathname)).not.toContain('/galerie')
   })
 
   it('includes only eligible services, portfolio entries and reviewed legal pages', async () => {

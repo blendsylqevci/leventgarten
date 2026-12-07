@@ -4,8 +4,10 @@ import { ArrowUpRight, Camera, Film, MoveHorizontal } from 'lucide-react'
 import type { Project, Service } from '@/payload-types'
 import { originalPhoto } from '@/lib/project-media'
 import { isLocalPortfolioProject, portfolioHasPhotos, portfolioVideos, publishedProject } from '@/lib/portfolio-visibility'
+import { projectPhotos } from '@/lib/project-photos'
 import { Button, Eyebrow, TextLink } from './ui'
 import './project-portfolio.css'
+import './project-photo-gallery.css'
 
 type Props = { projects: Project[]; services: Service[]; selectedCategory?: string; selectedFormat?: string; preview?: boolean }
 
@@ -30,6 +32,7 @@ export function ProjectPortfolio({ projects, services, selectedCategory, selecte
       <div><p>Hier finden Sie Einblicke in ausgeführte Arbeiten von Levent Garten. Fotos zeigen Details, Videos vermitteln einen räumlichen Eindruck. Kurze Beschreibungen erläutern die gezeigten Bereiche.</p><p>Alle Projektaufnahmen stammen von realen Einsätzen. Die künstlich erzeugten Garteninspirationen auf anderen Seiten gehören nicht zu dieser Galerie.</p></div>
     </div>
     {visible.some(project => isLocalPortfolioProject(project, preview)) && <PortfolioDraftNotice/>}
+    {projectPhotos(projects).length > 0 && <div className="portfolio-photo-link"><p>Alle Originalfotos unserer veröffentlichten Arbeiten – als Galerie zum Vergrößern.</p><TextLink href="/galerie">Fotogalerie ansehen</TextLink></div>}
     <div className="portfolio-formats" aria-label="Einblicke in unsere Projekte">
       <div><Camera size={24} strokeWidth={1.4}/><span><strong>Projektfotos</strong><small>Flächen, Details und fertige Ergebnisse</small></span></div>
       <div><Film size={24} strokeWidth={1.4}/><span><strong>Videos vor Ort</strong><small>Arbeitsschritte und Eindrücke in Bewegung</small></span></div>

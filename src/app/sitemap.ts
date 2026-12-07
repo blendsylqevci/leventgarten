@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next'
 import { canIndex, getServices, getPublished } from '@/lib/content'
 import { publishedComparison, publishedProject } from '@/lib/portfolio-visibility'
+import { projectPhotos } from '@/lib/project-photos'
 import { canonicalURL } from '@/lib/seo'
 export const dynamic = 'force-dynamic'
 
-const reservedPages = new Set(['leistungen', 'ueber-uns', 'kontakt', 'angebot-anfragen', 'einsatzgebiete', 'referenzen', 'vorher-nachher', 'ratgeber', 'impressum', 'datenschutz', 'admin', 'api'])
+const reservedPages = new Set(['leistungen', 'ueber-uns', 'kontakt', 'angebot-anfragen', 'einsatzgebiete', 'referenzen', 'galerie', 'vorher-nachher', 'ratgeber', 'impressum', 'datenschutz', 'admin', 'api'])
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!await canIndex()) return []
@@ -24,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const page of pages) if (!reservedPages.has(page.slug)) add(`/${page.slug}`, page.updatedAt)
   const visibleProjects = projects.filter(publishedProject)
   if (visibleProjects.length) add('/referenzen')
+  if (projectPhotos(visibleProjects).length) add('/galerie')
   for (const project of visibleProjects) add(`/referenzen/${project.slug}`, project.updatedAt)
   if (articles.length) add('/ratgeber')
   for (const article of articles) add(`/ratgeber/${article.slug}`, article.updatedAt)

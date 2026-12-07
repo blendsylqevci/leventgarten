@@ -20,7 +20,9 @@
     "launch:check": "node scripts/with-env.mjs tsx scripts/launch-check.ts",
     "legal:prepare": "node scripts/with-env.mjs tsx scripts/prepare-legal-drafts.ts",
     "media:import": "node scripts/with-env.mjs tsx scripts/import-project-media.ts",
-    "media:reels:import": "node scripts/with-env.mjs tsx scripts/import-project-reels.ts"
+    "media:reels:import": "node scripts/with-env.mjs tsx scripts/import-project-reels.ts",
+    "media:photos:import": "node scripts/with-env.mjs tsx scripts/import-real-photos.ts",
+    "media:photos:curate": "node scripts/with-env.mjs tsx scripts/curate-project-images.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
