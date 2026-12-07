@@ -21,6 +21,19 @@ async function homepage(page: Page) {
 
 test('portrait reels load posters only and remain usable across desktop, tablet and mobile', async ({ page }, testInfo) => {
   const videoRequests: string[] = []
+  const failedImages: { url: string; error: string }[] = []
+  page.on('response', response => {
+    if (response.request().resourceType() === 'image' && response.status() >= 400) failedImages.push({ url: response.url(), error: `HTTP ${response.status()}` })
+  })
+  page.on('requestfailed', request => {
+    if (request.resourceType() === 'image') failedImages.push({ url: request.url(), error: request.failure()?.errorText || 'Request failed' })
+  })
+  const posterState = () => rail.locator('img').evaluateAll(images => images.map(element => {
+    const image = element as HTMLImageElement
+    const bounds = image.closest('.reels-rail')!.getBoundingClientRect()
+    const box = image.getBoundingClientRect()
+    return { visible: box.right > bounds.left + 1 && box.left < bounds.right - 1, complete: image.complete, width: image.naturalWidth, src: image.currentSrc || image.src }
+  }))
   page.on('request', request => {
     if (request.resourceType() === 'media' || /\.mp4(?:\?|$)|\/api\/project-videos\/file\//.test(request.url())) videoRequests.push(request.url())
   })
@@ -32,6 +45,14 @@ test('portrait reels load posters only and remain usable across desktop, tablet 
     await section.scrollIntoViewIfNeeded()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `viewport ${width}`).toBe(true)
     await expect(page.locator('.reel-frame img').first()).toHaveCSS('object-fit', 'contain')
+    try {
+      await expect.poll(async () => {
+        const visible = (await posterState()).filter(image => image.visible)
+        return visible.length > 0 && visible.every(image => image.complete && image.width > 0)
+      }, { timeout: 30000, message: `Visible reel posters decode at ${width}px` }).toBe(true)
+    } finally {
+      await testInfo.attach(`poster-image-responses-${width}`, { body: JSON.stringify({ failedImages, posters: await posterState().catch(() => []) }, null, 2), contentType: 'application/json' })
+    }
     if (width === 1440 || width === 900) {
       const expected = width === 1440 ? 3 : 2
       await expect.poll(() => rail.evaluate(element => {
