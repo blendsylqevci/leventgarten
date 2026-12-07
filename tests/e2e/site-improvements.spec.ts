@@ -5,15 +5,23 @@ test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: 'levent_privacy', value: encodeURIComponent(JSON.stringify({ version: 1, maps: false, updatedAt: Date.now(), expiresAt: Date.now() + 86400000 })), url: 'http://127.0.0.1:3000' }])
 })
 
-test('larger navigation fits the reviewed viewport; WhatsApp links target the confirmed number', async ({ page }) => {
+test('readable navigation fits the reviewed viewport; WhatsApp links target the confirmed number', async ({ page }) => {
   for (const width of [1112, 1280, 1440]) {
     await page.setViewportSize({ width, height: 910 }); await page.goto('/kontakt')
     const nav = page.getByRole('navigation', { name: 'Hauptnavigation', exact: true })
-    await expect(nav).toBeVisible()
-    const metrics = await nav.getByRole('link', { name: 'Kontakt', exact: true }).evaluate(el => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight) }))
-    expect(metrics.size).toBeGreaterThanOrEqual(14); expect(metrics.weight).toBeGreaterThanOrEqual(600)
-    const navBox = (await nav.boundingBox())!, cta = (await page.locator('.header-cta').boundingBox())!
-    expect(navBox.x + navBox.width).toBeLessThan(cta.x)
+    const mobile = width <= 1200
+    if (mobile) {
+      await expect(nav).toBeHidden()
+      await page.getByRole('button', { name: 'Menü öffnen' }).click()
+    } else {
+      await expect(nav).toBeVisible()
+      const navBox = (await nav.boundingBox())!, cta = (await page.locator('.header-cta').boundingBox())!
+      expect(navBox.x + navBox.width).toBeLessThan(cta.x)
+    }
+    const activeNav = mobile ? page.getByRole('navigation', { name: 'Mobile Hauptnavigation', exact: true }) : nav
+    const metrics = await activeNav.getByRole('link', { name: 'Kontakt', exact: true }).evaluate(el => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight) }))
+    expect(metrics.size).toBeGreaterThanOrEqual(14); expect(metrics.size).toBeLessThanOrEqual(16); expect(metrics.weight).toBeGreaterThanOrEqual(600)
+    if (mobile) await page.getByRole('button', { name: 'Menü schließen' }).click()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
   const whatsapp = page.locator('.contact-info a[href="https://wa.me/4917636153157"]')

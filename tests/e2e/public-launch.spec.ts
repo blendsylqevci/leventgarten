@@ -55,3 +55,68 @@ test('pending legal content and private routes remain excluded from search', asy
     expect(response.headers()['x-robots-tag']).toContain('noindex')
   }
 })
+
+test('all eight published categories appear in cards, menus, footer, service pages and sitemap', async ({ page, context, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const categories = [
+    { slug: 'gartenpflege', title: 'Gartenpflege', shortTitle: 'Gartenpflege' },
+    { slug: 'gartengestaltung', title: 'Gartengestaltung', shortTitle: 'Gartengestaltung' },
+    { slug: 'aussenreinigung', title: 'Außenreinigung', shortTitle: 'Außenreinigung' },
+    { slug: 'baum-und-heckenpflege', title: 'Baum- und Heckenpflege', shortTitle: 'Baum & Hecke' },
+    { slug: 'garten-und-landschaftsbau', title: 'Garten- und Landschaftsbau', shortTitle: 'Garten & Landschaftsbau' },
+    { slug: 'gebaeudereinigung', title: 'Gebäudereinigung', shortTitle: 'Gebäudereinigung' },
+    { slug: 'winterdienst', title: 'Winterdienst', shortTitle: 'Winterdienst' },
+    { slug: 'objektpflege', title: 'Objektpflege & Hausmeisterservice', shortTitle: 'Objektpflege' },
+  ]
+  const allowedOrigin = new URL(origin!).origin
+  await context.route('**/*', async route => {
+    const incoming = route.request()
+    if (new URL(incoming.url()).origin !== allowedOrigin || !['GET', 'HEAD'].includes(incoming.method())) {
+      await route.abort()
+    } else await route.continue()
+  })
+
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  expect((await page.goto('/'))?.status()).toBe(200)
+  const cards = page.locator('.service-grid .service-tile')
+  const footer = page.locator('.footer-top > div').filter({ has: page.getByRole('heading', { name: 'Unsere Leistungen', exact: true }) })
+  await expect(cards).toHaveCount(categories.length)
+  await expect(footer.locator('a')).toHaveCount(categories.length)
+  for (const category of categories) {
+    const href = `/leistungen/${category.slug}`
+    await expect(page.locator(`.service-grid .service-tile[href="${href}"] h3`)).toHaveText(category.shortTitle)
+    await expect(footer.getByRole('link', { name: category.shortTitle, exact: true })).toHaveAttribute('href', href)
+  }
+
+  await page.getByRole('button', { name: 'Leistungen', exact: true }).click()
+  const desktopMenu = page.locator('#services-menu .mega-links')
+  await expect(desktopMenu.locator('a')).toHaveCount(categories.length)
+  for (const category of categories) {
+    const link = desktopMenu.locator(`a[href="/leistungen/${category.slug}"]`)
+    await expect(link).toBeVisible()
+    await expect(link).toContainText(category.shortTitle)
+  }
+  await page.keyboard.press('Escape')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Menü öffnen', exact: true }).click()
+  await page.locator('.mobile-panel summary').click()
+  const mobileCategories = page.locator('.mobile-panel details a[href^="/leistungen/"]')
+  await expect(mobileCategories).toHaveCount(categories.length)
+  for (const category of categories) {
+    const link = page.locator(`.mobile-panel details a[href="/leistungen/${category.slug}"]`)
+    await expect(link).toBeVisible()
+    await expect(link).toHaveText(category.shortTitle)
+  }
+  await page.screenshot({ path: testInfo.outputPath('published-categories-mobile-menu.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Menü schließen', exact: true }).click()
+
+  const sitemapResponse = await request.get('/sitemap.xml')
+  expect(sitemapResponse.status()).toBe(200)
+  const sitemap = await sitemapResponse.text()
+  for (const category of categories) {
+    expect((await page.goto(`/leistungen/${category.slug}`))?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(category.title)
+    expect(sitemap).toContain(`/leistungen/${category.slug}</loc>`)
+  }
+})

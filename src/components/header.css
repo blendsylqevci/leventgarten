@@ -5,9 +5,9 @@
 .desktop-nav > button svg { width: 16px; height: 16px; transition: transform .2s; }
 .desktop-nav > button[aria-expanded="true"] svg { transform: rotate(180deg); }
 .header-cta { font-size: 1rem; font-weight: 600; }
-.mega-links a { font-size: 1.0625rem; font-weight: 550; }
-.mobile-panel nav > a, .mobile-panel summary { font-weight: 600; }
-.mobile-panel details > a { font-size: 1.0625rem; font-weight: 500; }
+.mega-links a { font-size: 1rem; font-weight: 550; }
+.mobile-panel nav > a, .mobile-panel summary { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+.mobile-panel details > a { font-size: 1rem; font-weight: 500; }
 @media (min-width: 951px) and (max-width: 1220px) {
   .header-inner { width: calc(100% - 48px); gap: 18px; }
   .header-inner .brand { gap: 8px; }
