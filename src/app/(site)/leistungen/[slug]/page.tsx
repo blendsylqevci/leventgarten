@@ -4,14 +4,14 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { getServices, getPublished, mediaURL, isPreview, siteURL, canIndex } from '@/lib/content'
 import { getPortfolioProjects } from '@/lib/portfolio-content'
-import { pageMetadata, jsonLD } from '@/lib/seo'
+import { pageMetadata, mediaSocialImage, jsonLD } from '@/lib/seo'
 import { PageHero, Eyebrow, Button, FAQ, FinalCTA, Prose, TextLink } from '@/components/ui'
 import { ServiceProjectGallery } from '@/components/ProjectPortfolio'
 import { ServiceGuide } from '@/components/ServiceGuide'
 import { ConceptExamples } from '@/components/ConceptExamples'
 import { serviceGuides } from '@/lib/service-guides'
 type Props = { params: Promise<{ slug: string }> }
-export async function generateMetadata({ params }: Props) { const { slug } = await params; const service = (await getServices()).find(s => s.slug === slug); return service ? pageMetadata(service.seo?.title || service.title, service.seo?.description || service.description, `/leistungen/${slug}`, service._status === 'published' && Boolean(service.verified)) : { title: 'Leistung nicht gefunden', robots: { index: false } } }
+export async function generateMetadata({ params }: Props) { const { slug } = await params; const service = (await getServices()).find(s => s.slug === slug); return service ? pageMetadata(service.seo?.title || service.title, service.seo?.description || service.description, `/leistungen/${slug}`, service._status === 'published' && Boolean(service.verified && service.capabilityConfirmed), mediaSocialImage(service.media, service.image ? { url: service.image, alt: service.imageAlt || `Konzeptbild zum Leistungsbereich ${service.title}` } : undefined)) : { title: 'Leistung nicht gefunden', robots: { index: false } } }
 export default async function Page({ params }: Props) {
   const { slug } = await params; const services = await getServices(); const service = services.find(s => s.slug === slug); if (!service) notFound()
   const subservices = service.subservices?.filter(s => s.confirmed || (isPreview && !s.specialized)) || []

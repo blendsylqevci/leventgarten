@@ -1,11 +1,12 @@
 import { legalRuntime } from '../src/lib/legal-runtime'
 import { getMissingLegalInputs } from '../src/lib/legal-content'
+import { getMissingLaunchEnvironmentKeys } from '../src/lib/forms-readiness'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
 const cms = await getPayload({ config })
 const company = await cms.findGlobal({ slug: 'company' })
 const missing: string[] = [...new Set(['impressum', 'datenschutz'].flatMap(kind => getMissingLegalInputs(company, legalRuntime(company), kind as 'impressum' | 'datenschutz')))]
-for (const key of ['DATABASE_URL', 'PAYLOAD_SECRET', 'SITE_URL', 'RESEND_API_KEY', 'EMAIL_FROM', 'NOTIFICATION_EMAIL', 'S3_BUCKET', 'S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'TURNSTILE_SECRET_KEY', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'CRON_SECRET']) if (!process.env[key]) missing.push(`Umgebungsvariable ${key}`)
+for (const key of getMissingLaunchEnvironmentKeys(process.env)) missing.push(key === 'FORMS_ENABLED' ? 'FORMS_ENABLED ausdrücklich auf true (Online-Formulare) oder false (persönlicher Kontakt) setzen' : `Umgebungsvariable ${key}`)
 if (!process.env.SITE_URL?.startsWith('https://') || /localhost|127\.0\.0\.1/.test(process.env.SITE_URL || '')) missing.push('Bestätigte HTTPS-Produktionsdomain')
 if (process.env.LOCAL_PREVIEW === 'true') missing.push('LOCAL_PREVIEW deaktivieren')
 if ((process.env.PAYLOAD_SECRET || '').length < 32) missing.push('PAYLOAD_SECRET mit mindestens 32 Zeichen')

@@ -67,6 +67,49 @@ describe('truthful legal draft content', () => {
     expect(document.sections.find(section => section.id === 'turnstile')?.draftNote).toBeTruthy()
   })
 
+  it('describes direct contact without claiming disabled form, upload or notification processing', () => {
+    const document = buildLegalDocument('datenschutz', knownCompany, {
+      formsEnabled: false, whatsappEnabled: true, mailEnabled: true, turnstileEnabled: true,
+      mail: { ...testProvider, name: 'Disabled notification provider' },
+    })
+    const ids = document.sections.map(section => section.id)
+    expect(ids).toContain('direkter-kontakt')
+    for (const id of ['anfragen', 'fotos', 'sicherheit', 'turnstile', 'email']) expect(ids).not.toContain(id)
+    expect(textOf(document)).not.toContain('Disabled notification provider')
+    expect(textOf(document)).not.toContain('Vorgangsnummer')
+    expect(textOf(document)).not.toContain('bis zu drei Fotos')
+    expect(textOf(document)).not.toContain('unser Formular')
+    expect(document.sections.find(section => section.id === 'whatsapp')?.paragraphs?.[0]).toContain('telefonisch oder per E-Mail')
+    expect(document.sections.find(section => section.id === 'speicherdauer')?.draftNote).not.toContain('180 Tage')
+    expect(document.draft).toBe(true)
+    expect(document.missing).toContain('Vollständiger rechtlicher Name des Anbieters bzw. Verantwortlichen')
+    expect(document.missing).not.toContain('Aktiven E-Mail-Dienstleister mit Verarbeitungsorten und Fristen ergänzen')
+    expect(document.missing).not.toContain('Rechtsgrundlage und Übermittlungsbedingungen der aktiven Turnstile-Prüfung bestätigen')
+  })
+
+  it('retains provider and legal review requirements in contact-only mode', () => {
+    const document = buildLegalDocument('datenschutz', knownCompany, { formsEnabled: false, storageEnabled: true, reviewed: true })
+    expect(document.draft).toBe(true)
+    expect(document.missing).toEqual(expect.arrayContaining([
+      'Produktiver Hostinganbieter und Speicherorte',
+      'Betreiber und Standort der produktiven Datenbank',
+      'Aktiven Datei-Speicheranbieter mit Verarbeitungsorten ergänzen',
+      'Rechtsform, Vertretung und gegebenenfalls weitere Pflichtangaben prüfen',
+    ]))
+    const storage = document.sections.find(section => section.id === 'medienspeicher')!
+    expect(storage.paragraphs?.join(' ')).toContain('Bilder und freigegebene Projektmedien')
+    expect(storage.draftNote).toBeTruthy()
+    expect(document.sections.some(section => section.id === 'fotos')).toBe(false)
+  })
+
+  it('retains form disclosures when the feature is enabled or omitted by existing callers', () => {
+    for (const formsEnabled of [true, undefined]) {
+      const document = buildLegalDocument('datenschutz', knownCompany, { formsEnabled, turnstileEnabled: true, mailEnabled: true })
+      expect(document.sections.map(section => section.id)).toEqual(expect.arrayContaining(['anfragen', 'fotos', 'sicherheit', 'turnstile', 'email']))
+      expect(document.sections.some(section => section.id === 'direkter-kontakt')).toBe(false)
+    }
+  })
+
   it('describes the implemented consent duration without inventing an active deletion schedule', () => {
     const document = buildLegalDocument('datenschutz', knownCompany)
     const cookies = document.sections.find(section => section.id === 'cookies')!

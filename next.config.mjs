@@ -24,6 +24,6 @@ export default withPayload({
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ...(process.env.SITE_URL?.startsWith('https:') ? [{key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains'}] : []),
-    ] }]
+    ] }, ...['/admin/:path*', '/api', '/api/:path((?!media/file/).*)'].map(source => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }))]
   },
 })

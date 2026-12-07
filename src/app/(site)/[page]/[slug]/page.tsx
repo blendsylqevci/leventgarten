@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { getPublished, isPreview, mediaURL } from '@/lib/content'
 import { getPortfolioProjects } from '@/lib/portfolio-content'
 import { isLocalPortfolioProject, publishedProject } from '@/lib/portfolio-visibility'
-import { pageMetadata } from '@/lib/seo'
+import { pageMetadata, mediaSocialImage } from '@/lib/seo'
 import { PageHero, Prose, FinalCTA, TextLink } from '@/components/ui'
 import { ProjectHeader, ProjectMedia } from '@/components/ProjectMedia'
 import { PortfolioDraftNotice } from '@/components/ProjectPortfolio'
@@ -13,7 +13,7 @@ async function content(section: string, slug: string) {
   if (section === 'ratgeber') return (await getPublished('articles')).find(p => p.slug === slug)
   if (section === 'einsatzgebiete') return (await getPublished('areas')).find(p => p.slug === slug)
 }
-export async function generateMetadata({ params }: Props) { const { page: section, slug } = await params; const item = await content(section, slug); return item ? pageMetadata(item.seo?.title || item.title, item.seo?.description || item.description, `/${section}/${slug}`, section !== 'referenzen' || publishedProject(item as Project)) : { title: 'Seite nicht gefunden', robots: { index: false } } }
+export async function generateMetadata({ params }: Props) { const { page: section, slug } = await params; const item = await content(section, slug); return item ? pageMetadata(item.seo?.title || item.title, item.seo?.description || item.description, `/${section}/${slug}`, section !== 'referenzen' || publishedProject(item as Project), mediaSocialImage(item.media, 'image' in item && item.image ? { url: item.image, alt: `Konzeptbild: ${item.title}` } : undefined)) : { title: 'Seite nicht gefunden', robots: { index: false } } }
 export default async function Page({ params }: Props) {
   const { page: section, slug } = await params; const item = await content(section, slug); if (!item) notFound()
   if (section === 'referenzen') {

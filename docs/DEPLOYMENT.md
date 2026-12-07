@@ -1,14 +1,20 @@
 # Deployment and operations
 
-No public deployment has been made. Run `npm run launch:check` for the current blockers. Local browser success does not verify external mail delivery, S3 permissions, Turnstile hostname configuration, production capacity, legal compliance or recovery procedures.
+The production domain is connected to Vercel and the production database has been initialized. The public site remains on its contact holding screen while publication and legal approvals are pending. Run `npm run launch:check` for the current blockers. Local browser success does not verify external mail delivery, S3 permissions, Turnstile hostname configuration, production capacity, legal compliance or recovery procedures.
+
+## Current launch scope
+
+The first launch uses telephone, email links and WhatsApp. Set `FORMS_ENABLED=false` explicitly: the contact and quote pages show these direct contact options, and both submission APIs reject requests. Resend, Turnstile and customer photo uploads are deferred. This mode still requires the confirmed company details, reviewed legal pages, approved services and the CMS publication approvals. See `docs/CLIENT-LAUNCH-INPUTS.md` for the client information still needed.
+
+Before enabling online forms later, complete the mail, private storage, anti-spam and maintenance setup below and verify the full request flow. Then set `FORMS_ENABLED=true`. Adding credentials alone does not activate forms. Never use a public bucket for customer photos.
 
 ## Provision and configure
 
 1. Confirm the actual domain, legal provider, email address, services, coverage, legal text and operational owner. Obtain reviewed privacy/legal content; do not publish the draft legal pages.
 2. Provision a private PostgreSQL database, preferably in an approved EU region with TLS, pooling, backups and restore procedures. Do not use the local development cluster or its trust authentication in production.
-3. Provision a private S3-compatible bucket. Block anonymous bucket access, scope credentials to the required prefixes, enable encryption and choose a reviewed storage region. Keep Payload access control enabled for customer files. Public editorial images are served through Payload's media routes; do not expose the request prefix through a CDN.
-4. Configure a verified Resend sender/domain (SPF, DKIM and DMARC), internal recipient, API key and EMAIL_FROM. The website's public contact email is separately set in CMS. Test sender authentication and actual mailbox receipt with authorized recipients before launch. Provider acceptance is not delivery proof.
-5. Configure Cloudflare Turnstile for the exact hostname. Set both site/secret keys, verify the action `enquiry`, review its privacy treatment and disclosure. There is no production bypass.
+3. Before enabling uploads, provision a private S3-compatible bucket. Block anonymous bucket access, scope credentials to the required prefixes, enable encryption and choose a reviewed storage region. Keep Payload access control enabled for customer files. Public editorial images are served through Payload's media routes; do not expose the request prefix through a CDN.
+4. Before enabling online forms, configure a verified Resend sender/domain (SPF, DKIM and DMARC), internal recipient, API key and EMAIL_FROM. The website's public contact email is separately set in CMS. Test sender authentication and actual mailbox receipt with authorized recipients before enabling forms. Provider acceptance is not delivery proof.
+5. Before enabling online forms, configure Cloudflare Turnstile for the exact hostname. Set both site/secret keys, verify the action `enquiry`, review its privacy treatment and disclosure. There is no production bypass.
 6. Set a long random PAYLOAD_SECRET and CRON_SECRET, exact HTTPS SITE_URL, `LOCAL_PREVIEW=false`, and initially `SITE_LIVE=false`. Set bootstrap administrator credentials only for provisioning; remove bootstrap secrets from the hosting environment afterward.
 
 ## Build and migrate
@@ -17,7 +23,7 @@ Use Node 24.22.3+ within Payload's supported ranges. Dependencies are pinned in 
 
 The initial migration covers the initial CMS tables. The project-video-gallery migration adds curated project videos, versions and project relations. The additional custom migration creates the atomic rate-limit table, also registered in the Drizzle schema to preserve it during development. Development schema push and production migrations are different workflows; do not use both on the same database. Back up before every production schema change.
 
-The app is compatible with a Node server or Vercel's Node runtime. Configure the platform's supported Node runtime and max duration. It is not a static export. Vercel requires production S3 because local filesystem writes are ephemeral. Customer photo uploads are capped below 4 MB after browser optimization. Curated CMS project videos currently accept up to 8 MB per MP4/WebM file; ensure the deployment proxy/function body limit supports this, or reduce the cap before publication. Ensure body/proxy limits are consistent. For a self-hosted proxy, implement and verify trusted client-IP extraction; the default non-Vercel fallback intentionally uses a shared rate bucket.
+The app is compatible with a Node server or Vercel's Node runtime. Configure the platform's supported Node runtime and max duration. It is not a static export. Vercel uploads require durable S3-compatible storage because local filesystem writes are ephemeral; until it is configured, use the bundled site images and do not upload files through the production CMS. Customer photo uploads are capped below 4 MB after browser optimization. Curated CMS project videos currently accept up to 8 MB per MP4/WebM file; ensure the deployment proxy/function body limit supports this, or reduce the cap before publication. Ensure body/proxy limits are consistent. For a self-hosted proxy, implement and verify trusted client-IP extraction; the default non-Vercel fallback intentionally uses a shared rate bucket.
 
 ## Operational jobs
 
