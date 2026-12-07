@@ -1,6 +1,9 @@
-import config from '@payload-config'
+import payloadConfig from '@payload-config'
+import { withPrivateMediaHeadEndpoints } from '@/cms/private-media-head'
 import { REST_GET, REST_POST, REST_DELETE, REST_PATCH, REST_PUT, REST_OPTIONS } from '@payloadcms/next/routes'
+const config = payloadConfig.then(withPrivateMediaHeadEndpoints)
 export const GET = REST_GET(config)
+export const HEAD = REST_GET(config)
 export const POST = REST_POST(config)
 export const DELETE = REST_DELETE(config)
 export const PATCH = REST_PATCH(config)

@@ -185,6 +185,8 @@ export interface Media {
   alt: string;
   provenance: string;
   conceptual?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -241,6 +243,8 @@ export interface ProjectVideo {
     title?: string | null;
     description?: string | null;
   };
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -762,6 +766,8 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   provenance?: T;
   conceptual?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -820,6 +826,8 @@ export interface ProjectVideosSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

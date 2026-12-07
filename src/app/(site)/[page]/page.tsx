@@ -12,6 +12,8 @@ import { getCompany, getServices, getPublished, isPreview, mediaURL, safeExterna
 import { pageMetadata } from '@/lib/seo'
 import { PageHero, Eyebrow, FinalCTA, Process, Prose, EmptyState, TextLink } from '@/components/ui'
 import { ContactForm } from '@/components/ContactForm'
+import { DirectContact } from '@/components/DirectContact'
+import { getFormsReadiness } from '@/lib/forms-readiness'
 import { QuoteForm } from '@/components/QuoteForm'
 import { Comparison } from '@/components/Comparison'
 import { CompanyStory } from '@/components/CompanyStory'
@@ -41,6 +43,15 @@ export async function generateMetadata({ params }: Props) {
     if (page === 'vorher-nachher') eligible = (await getPublished('comparisons')).some(publishedComparison)
     if (page === 'ratgeber') eligible = (await getPublished('articles')).length > 0
     if (['impressum', 'datenschutz'].includes(page)) eligible = (await getPublished('legal-pages')).some(p => p.slug === page && p.ownerReviewed && p.professionalReviewed)
+    if (page === 'kontakt' || page === 'angebot-anfragen') {
+      const company = await getCompany()
+      const formsReady = getFormsReadiness({ env: process.env, preview: isPreview, publication: company }).ready
+      if (!formsReady) return pageMetadata(
+        page === 'kontakt' ? 'Kontakt in Ahrensburg' : 'Angebot persönlich anfragen',
+        'Besprechen Sie Ihr Vorhaben mit Levent Garten aus Ahrensburg. Nehmen Sie telefonisch, per E-Mail oder über WhatsApp Kontakt auf.',
+        `/${page}`,
+      )
+    }
     return pageMetadata(meta[page][0], meta[page][1], `/${page}`, eligible)
   }
   const item = (await getPublished('pages', true)).find(p => p.slug === page)
@@ -48,8 +59,18 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params, searchParams }: Props) {
   const { page } = await params; const query = await searchParams; const company = await getCompany()
-  if (page === 'angebot-anfragen') { const services = await getServices(); return <><PageHero eyebrow="LASSEN SIE UNS GEMEINSAM PLANEN" title="Ihr individuelles Angebot." description="Ihr Garten verdient Aufmerksamkeit. Erzählen Sie uns von Ihrem Vorhaben – unverbindlich und in wenigen Schritten." image="/images/hero.webp" breadcrumbs={[{ label: 'Angebot anfragen', href: '/angebot-anfragen' }]}/><section className="section"><QuoteForm services={services.filter(s => !s.parent).map(s => ({ slug: s.slug, title: s.shortTitle }))} initialService={query.leistung} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} preview={isPreview}/></section></> }
-  if (page === 'kontakt') return <><PageHero eyebrow="WIR FREUEN UNS AUF IHRE IDEEN" title="Ein guter Anfang: ein Gespräch." description="Ein Gartenprojekt, eine Frage oder ein konkreter Pflegebedarf? Erzählen Sie uns davon." breadcrumbs={[{ label: 'Kontakt', href: '/kontakt' }]}/><section className="section"><div className="wrap contact-grid"><div className="contact-info"><Eyebrow>PERSÖNLICH FÜR SIE DA</Eyebrow><h2>Lassen Sie uns sprechen.</h2>{company.phone && <><a href={whatsappURL(company.phone) || `tel:${company.phone.replace(/\s/g, '')}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/><span className="contact-method">{company.phone}<small>Direkt auf WhatsApp schreiben</small></span></a><a className="contact-alternative" href={`tel:${company.phone.replace(/\s/g, '')}`}><Phone size={16}/>Lieber anrufen</a></>}{company.email && <a href={`mailto:${company.email}`}><Mail strokeWidth={1.3}/>{company.email}</a>}<address><MapPin size={20}/><br/>{company.name}<br/>{company.street}<br/>{company.postalCode} {company.city}</address><div className="hours">{company.hours?.map(h => <p key={h.id}><span>{h.days}</span><span>{h.hours}</span></p>)}</div>{company.mapsUrl && safeExternalURL(company.mapsUrl) && <a className="text-link" href={company.mapsUrl} target="_blank" rel="noopener noreferrer">In Google Maps öffnen<ArrowUpRight size={16}/></a>}<p className="form-note" style={{ marginTop: 30 }}>Sie möchten direkt ein Angebot anfragen?<br/><Link href="/angebot-anfragen">Zum ausführlichen Anfrageformular</Link></p></div><ContactForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} preview={isPreview}/></div><div className="wrap" style={{ marginTop: 60 }}><LocationMap/></div></section></>
+  const formsReady = getFormsReadiness({ env: process.env, preview: isPreview, publication: company }).ready
+  if (page === 'angebot-anfragen') {
+    const services = await getServices()
+    return <><PageHero eyebrow="LASSEN SIE UNS GEMEINSAM PLANEN" title="Ihr individuelles Angebot."
+      description={formsReady ? 'Ihr Garten verdient Aufmerksamkeit. Erzählen Sie uns von Ihrem Vorhaben – unverbindlich und in wenigen Schritten.' : 'Erzählen Sie uns persönlich von Ihrem Vorhaben. Wir besprechen Ihre Wünsche und klären den möglichen Leistungsumfang.'}
+      image="/images/hero.webp" breadcrumbs={[{ label: 'Angebot anfragen', href: '/angebot-anfragen' }]}/>
+      <section className="section">{formsReady
+        ? <QuoteForm services={services.filter(s => !s.parent).map(s => ({ slug: s.slug, title: s.shortTitle }))} initialService={query.leistung} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} preview={isPreview}/>
+        : <div className="wrap content-narrow"><DirectContact company={company} quote/></div>}
+      </section></>
+  }
+  if (page === 'kontakt') return <><PageHero eyebrow="WIR FREUEN UNS AUF IHRE IDEEN" title="Ein guter Anfang: ein Gespräch." description="Ein Gartenprojekt, eine Frage oder ein konkreter Pflegebedarf? Erzählen Sie uns davon." breadcrumbs={[{ label: 'Kontakt', href: '/kontakt' }]}/><section className="section"><div className="wrap contact-grid"><div className="contact-info"><Eyebrow>PERSÖNLICH FÜR SIE DA</Eyebrow><h2>Lassen Sie uns sprechen.</h2>{company.phone && <><a href={whatsappURL(company.phone) || `tel:${company.phone.replace(/\s/g, '')}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/><span className="contact-method">{company.phone}<small>Direkt auf WhatsApp schreiben</small></span></a><a className="contact-alternative" href={`tel:${company.phone.replace(/\s/g, '')}`}><Phone size={16}/>Lieber anrufen</a></>}{company.email && <a href={`mailto:${company.email}`}><Mail strokeWidth={1.3}/>{company.email}</a>}<address><MapPin size={20}/><br/>{company.name}<br/>{company.street}<br/>{company.postalCode} {company.city}</address><div className="hours">{company.hours?.map(h => <p key={h.id}><span>{h.days}</span><span>{h.hours}</span></p>)}</div>{company.mapsUrl && safeExternalURL(company.mapsUrl) && <a className="text-link" href={company.mapsUrl} target="_blank" rel="noopener noreferrer">In Google Maps öffnen<ArrowUpRight size={16}/></a>}<p className="form-note" style={{ marginTop: 30 }}>Sie möchten direkt ein Angebot anfragen?<br/><Link href="/angebot-anfragen">{formsReady ? 'Zum ausführlichen Anfrageformular' : 'Ihr Angebot persönlich anfragen'}</Link></p></div>{formsReady ? <ContactForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} preview={isPreview}/> : <DirectContact company={company}/>}</div><div className="wrap" style={{ marginTop: 60 }}><LocationMap/></div></section></>
   if (page === 'ueber-uns') return <><PageHero eyebrow="PERSÖNLICH BEGONNEN. GEMEINSAM GEWACHSEN." title="Eine Idee. Ein Anfang. Ein Team." description="Die Geschichte von Levent Abduallahu – und dem Weg vom eigenständigen Start zum Team mit sieben Menschen." image="/images/garden-care.webp" breadcrumbs={[{ label: 'Über uns', href: '/ueber-uns' }]}/><CompanyStory introduction={company.aboutText}/><FinalCTA/></>
   if (page === 'einsatzgebiete') { const areas = await getPublished('areas'); return <><PageHero eyebrow="NAH DRAN. PERSÖNLICH DA." title="Für Sie vor Ort." description="Unser Standort ist Ahrensburg. Teilen Sie uns mit, wo Sie Unterstützung benötigen." image="/images/property.webp" breadcrumbs={[{ label: 'Einsatzgebiete', href: '/einsatzgebiete' }]}/><section className="section"><div className="wrap area-grid"><div><Eyebrow>UNSER STANDORT</Eyebrow><h2>{company.city}.</h2><p>{company.street}<br/>{company.postalCode} {company.city}</p><p>Ob Ihr Objekt im möglichen Einsatzgebiet liegt, klären wir anhand Ihrer Adresse oder Postleitzahl. Die Betreuung wird individuell vereinbart.</p><TextLink href="/angebot-anfragen">Standort und Vorhaben anfragen</TextLink></div><LocationMap/></div>{areas.length > 0 && <div className="wrap related-links">{areas.map(a => <Link href={`/einsatzgebiete/${a.slug}`} key={a.id}>{a.title}<ArrowUpRight/></Link>)}</div>}</section><FinalCTA/></> }
   if (page === 'referenzen') {
@@ -66,6 +87,7 @@ export default async function Page({ params, searchParams }: Props) {
     const legal = (await getPublished('legal-pages', true)).find(p => p.slug === page)
     const reviewed = legal?._status === 'published' && legal.ownerReviewed && legal.professionalReviewed
     const legalKind = page === 'impressum' ? 'impressum' : 'datenschutz'
+    if (!reviewed && !isPreview) return <><PageHero eyebrow="RECHTLICHE INFORMATIONEN" title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} breadcrumbs={[{ label: page === 'impressum' ? 'Impressum' : 'Datenschutz', href: `/${page}` }]}/><section className="section"><div className="wrap content-narrow"><h2>Diese Informationen werden derzeit ergänzt.</h2><p style={{ margin: '24px 0' }}>Die vollständigen Angaben stehen noch nicht zur Verfügung. Bei Fragen erreichen Sie uns über unsere Kontaktseite.</p><TextLink href="/kontakt">Kontakt aufnehmen</TextLink>{page === 'datenschutz' && <PrivacySettingsButton/>}</div></section></>
     const runtime = legalRuntime(company)
     return <><PageHero eyebrow="RECHTLICHE INFORMATIONEN" title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} breadcrumbs={[{ label: page === 'impressum' ? 'Impressum' : 'Datenschutz', href: `/${page}` }]}/>{reviewed ? <section className="section"><div className="wrap content-narrow"><Prose text={legal.body}/>{page === 'datenschutz' && <PrivacySettingsButton/>}</div></section> : <LegalContent kind={legalKind} company={company} config={runtime} cookieControl={<PrivacySettingsButton/>}/>}</>
   }

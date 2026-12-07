@@ -15,7 +15,11 @@ const csp = [
 export default withPayload({
   poweredByHeader: false,
   devIndicators: false,
-  images: { formats: ['image/avif', 'image/webp'], qualities: [75, 90] },
+  images: { formats: ['image/avif', 'image/webp'], qualities: [75, 90], localPatterns: [
+    { pathname: '/**', search: '' },
+    { pathname: '/api/media/file/**', search: '?prefix=media' },
+    { pathname: '/api/media/file/**', search: '?prefix=public-media' },
+  ] },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'Content-Security-Policy', value: csp },
@@ -24,6 +28,6 @@ export default withPayload({
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ...(process.env.SITE_URL?.startsWith('https:') ? [{key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains'}] : []),
-    ] }]
+    ] }, ...['/admin/:path*', '/api', '/api/:path((?!media/file/).*)'].map(source => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }))]
   },
 })

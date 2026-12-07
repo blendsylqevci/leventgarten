@@ -29,7 +29,7 @@ for (const slug of ['impressum', 'datenschutz']) {
 }
 const company = await payload.findGlobal({ slug: 'company' })
 if (!company.phone) await payload.updateGlobal({ slug: 'company', data: {
-  name: 'Levent Garten', phone: '+49 176 36153157', street: 'Stormarnstraße 45', postalCode: '22926', city: 'Ahrensburg',
+  name: 'Levent Garten', phone: '+49 176 36153157', email: 'info@leventgarten.de', street: 'Stormarnstraße 45', postalCode: '22926', city: 'Ahrensburg',
   mapsUrl: 'https://maps.app.goo.gl/eeWc8kqG8rXDyxca9', hours: [{ days: 'Montag – Freitag', hours: '08:00 – 17:30 Uhr' }, { days: 'Samstag', hours: '09:00 – 15:00 Uhr' }, { days: 'Sonntag', hours: 'Geschlossen' }],
   heroEyebrow: 'PROFESSIONELLE GARTEN- UND GRÜNPFLEGE', heroHeadline: 'Ihr Garten.\nUnsere Leidenschaft.\nIhr Wohlfühlort.',
   heroDescription: 'Professionelle Gartenpflege, Gartengestaltung und Reinigung Ihrer Außenanlagen. Individuelle Lösungen für Privatkunden, Unternehmen und Hausverwaltungen.',

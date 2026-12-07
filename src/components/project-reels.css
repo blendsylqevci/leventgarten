@@ -1,0 +1,52 @@
+.project-reels{background:#f6f7f0;overflow:hidden}
+.reels-heading{border-top:1px solid #cbd3c3;padding-top:28px;margin-bottom:34px;position:relative}
+.reels-heading:before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;background:#416221}
+.reels-heading h2{font-size:clamp(30px,3.5vw,50px);line-height:1.15;margin:0;letter-spacing:-.045em}
+.reels-heading .eyebrow{margin-bottom:16px}
+.reels-mobile-break{display:none}
+.reels-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:32px;align-items:stretch}
+.reels-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px;margin:-4px;scroll-padding:4px}
+.reels-rail::-webkit-scrollbar{display:none}
+.reel-card{min-width:0;scroll-snap-align:start;scroll-snap-stop:normal}
+.reel-trigger{display:flex;flex-direction:column;position:relative;width:100%;height:100%;overflow:hidden;border:0;border-radius:18px;padding:0;background:#142118;color:#fff;cursor:pointer;text-align:left;isolation:isolate}
+.reel-frame{display:block;position:relative;width:100%;aspect-ratio:9/16;background:#142118}
+.reel-trigger img{object-fit:contain}
+.reel-trigger:focus-visible{outline:3px solid #527f2a;outline-offset:3px}
+.reel-duration{position:absolute;right:15px;top:15px;z-index:2;font-size:.875rem;line-height:1.4;padding:4px 7px;border-radius:4px;background:rgba(10,20,12,.7);font-variant-numeric:tabular-nums}
+.reel-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(10,20,12,.42);transition:background .2s,transform .2s}
+.reel-play svg{margin-left:3px}
+.reel-trigger:hover .reel-play{background:#416221;transform:translate(-50%,-50%) scale(1.06)}
+.reel-caption{display:grid;align-content:start;gap:12px;padding:18px 17px 20px;width:100%;flex:1}
+.reel-title{font-size:1rem;line-height:1.45;font-weight:600}
+.reel-category{font-size:.875rem;line-height:1.35;color:#263620;background:#f5f7ef;border-radius:20px;padding:6px 10px;justify-self:start;max-width:100%}
+.reels-intro{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:7px 0 8px 5px}
+.reels-intro>p{font-size:1rem;line-height:1.8;color:#46513f;margin:0 0 30px;max-width:280px}
+.reels-controls{display:flex;align-items:center;gap:17px;margin-top:auto;margin-bottom:22px}
+.reels-arrows{display:flex;gap:10px}
+.reels-arrows button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #416221;background:#20351c;color:#fff;cursor:pointer}
+.reels-arrows button:disabled{background:transparent;color:#6a7462;border-color:#adb9a3;cursor:default}
+.reels-arrows button:not(:disabled):hover{background:#416221}
+.reels-arrows button:focus-visible,.reel-close:focus-visible{outline:3px solid #83ab61;outline-offset:3px}
+.reels-counter{font-size:.875rem;line-height:1.5;color:#53604c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reels-all.text-link{font-size:1rem;line-height:1.5;gap:12px}
+.reels-preview-note{font-size:.875rem;line-height:1.6;padding:12px 16px;border-left:2px solid #678745;color:#46513f;background:#e6ecdd;margin:0 0 24px}
+.reel-dialog{border:0;padding:0;margin:auto;width:min(980px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);overflow:auto;background:#f6f7f0;color:#202820;border-radius:16px;overscroll-behavior:contain}
+.reel-dialog::backdrop{background:rgba(7,18,10,.86)}
+.reel-dialog-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);position:relative}
+.reel-close{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#142118;color:#fff;border:1px solid #66755f;cursor:pointer}
+.reel-player-wrap{display:grid;place-items:center;background:#0c160e;min-width:0}
+.reel-player-wrap video{display:block;width:100%;height:auto;max-height:calc(100dvh - 48px);object-fit:contain;background:#0c160e}
+.reel-dialog-copy{padding:68px 28px 30px;align-self:center;min-width:0}
+.reel-dialog-category{font-size:.875rem!important;font-weight:600;color:#416221!important;margin-bottom:12px!important}
+.reel-dialog-copy h3{font-size:clamp(23px,2.3vw,30px);line-height:1.25;letter-spacing:-.035em;margin:0 0 17px}
+.reel-dialog-copy>p,.reel-transcript p{font-size:1rem;line-height:1.75;color:#53604c;margin:0 0 20px}
+.reel-transcript{border-block:1px solid #cbd3c3;margin:24px 0;padding:15px 0}
+.reel-transcript summary{font-size:1rem;line-height:1.6;font-weight:600;cursor:pointer;color:#263620}
+.reel-transcript p{margin:15px 0 0}
+.reel-dialog-copy .text-link{font-size:1rem}
+.reel-playback-error{color:#8b3027!important}
+.reel-playback-error a{text-decoration:underline}
+@media(max-width:1100px){.reels-layout{grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:27px}.reels-rail{grid-auto-columns:calc((100% - 18px)/2)}.reels-intro{padding-left:0}}
+@media(max-width:700px){.reels-heading{padding-top:24px;margin-bottom:28px}.reels-heading h2{font-size:34px}.reels-mobile-break{display:block}.reels-layout{grid-template-columns:minmax(0,1fr);gap:26px}.reels-rail{grid-auto-columns:84%;gap:16px}.reels-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}.reels-intro>p{grid-column:1/-1;max-width:520px;margin:0}.reels-controls{margin:0;gap:12px}.reels-all.text-link{justify-self:end;font-size:.875rem;gap:7px}.reel-caption{padding:18px 20px 22px}.reel-title{font-size:1rem}.reel-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:12px}.reel-dialog-content{grid-template-columns:minmax(0,1fr)}.reel-player-wrap video{max-height:65dvh}.reel-dialog-copy{padding:25px 22px 28px}.reel-close{top:9px;right:9px}.reel-dialog-copy h3{font-size:25px}}
+@media(max-width:370px){.reels-intro{grid-template-columns:minmax(0,1fr)}.reels-all.text-link{justify-self:start}.reels-heading h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.reel-trigger img,.reel-play{transition:none}.reels-rail{scroll-behavior:auto}}

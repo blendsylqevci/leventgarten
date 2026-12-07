@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { getCMS, getCompany, getServices, isPreview, siteURL } from './content'
 import { MAX_BODY_BYTES, MAX_FILES, MAX_FILE_BYTES, allowedImageTypes } from './validation'
+import { getFormsReadiness } from './forms-readiness'
 import type { Payload } from 'payload'
 
 export class RequestError extends Error { constructor(message: string, public status = 400) { super(message) } }
@@ -10,11 +11,8 @@ export async function guardRequest(request: Request) {
   const allowed = new Set([new URL(siteURL).origin])
   if (isPreview) { allowed.add('http://localhost:3000'); allowed.add('http://127.0.0.1:3000') }
   if (!origin || !allowed.has(origin)) throw new RequestError('Diese Anfrage ist nicht zulässig.', 403)
-  if (!isPreview) {
-    const company = await getCompany()
-    if (process.env.SITE_LIVE !== 'true' || !company.launchApproved || !company.legalApproved || !process.env.TURNSTILE_SECRET_KEY || !process.env.RESEND_API_KEY || !process.env.NOTIFICATION_EMAIL || !process.env.S3_BUCKET) throw new RequestError('Das Anfrageformular ist derzeit nicht verfügbar. Bitte kontaktieren Sie uns telefonisch.', 503)
-  }
-  if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) throw new RequestError('Das Anfrageformular ist derzeit nicht verfügbar.', 503)
+  const publication = isPreview ? undefined : await getCompany()
+  if (!getFormsReadiness({ env: process.env, preview: isPreview, publication }).ready) throw new RequestError('Das Anfrageformular ist derzeit nicht verfügbar. Bitte kontaktieren Sie uns telefonisch.', 503)
   const cms = await getCMS()
   const ip = process.env.VERCEL ? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown' : 'local'
   const bucket = Math.floor(Date.now() / 900000)

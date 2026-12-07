@@ -4,11 +4,13 @@ import { buildConfig, type CollectionConfig, type Field } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { pgTable, text, integer, timestamp } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import { de } from '@payloadcms/translations/languages/de'
 import sharp from 'sharp'
 import { adminOnly, contentEditor, requestStaff, publishedOrEditor, enforcePublication } from './cms/access'
 import { cmsEmail } from './cms/email'
 import { validateVideoUpload, verifyProjectMedia } from './cms/project-media'
+import { privateBlobAdapter } from './cms/private-blob-storage'
 
 const title: Field = { name: 'title', label: 'Titel', type: 'text', required: true }
 const slug: Field = { name: 'slug', type: 'text', required: true, unique: true, index: true, validate: (value: unknown) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) || 'Bitte einen gültigen URL-Pfad verwenden.' }
@@ -115,5 +117,12 @@ export default buildConfig({
     { name: 'legalApproved', type: 'checkbox', label: 'Datenschutz, Pflichtangaben und externe Dienste rechtlich geprüft', defaultValue: false },
     { name: 'retentionDays', type: 'number', label: 'Aufbewahrung abgeschlossener Anfragen (Tage)', min: 1, max: 3650, defaultValue: 180 }, seo,
   ] }],
-  plugins: process.env.S3_BUCKET ? [s3Storage({ bucket: process.env.S3_BUCKET, config: { endpoint: process.env.S3_ENDPOINT, region: process.env.S3_REGION || 'eu-central-1', forcePathStyle: true, credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' } }, collections: { media: { prefix: 'public-media' }, 'project-videos': { prefix: 'project-videos' }, 'customer-files': { prefix: 'private-requests' } } })] : [],
+  plugins: process.env.S3_BUCKET ? [s3Storage({ bucket: process.env.S3_BUCKET, config: { endpoint: process.env.S3_ENDPOINT, region: process.env.S3_REGION || 'eu-central-1', forcePathStyle: true, credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' } }, collections: { media: { prefix: 'public-media' }, 'project-videos': { prefix: 'project-videos' }, 'customer-files': { prefix: 'private-requests' } } })] : [cloudStoragePlugin({
+    enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    alwaysInsertFields: true,
+    collections: {
+      media: { adapter: privateBlobAdapter({ token: process.env.BLOB_READ_WRITE_TOKEN }), prefix: 'media' },
+      'project-videos': { adapter: privateBlobAdapter({ token: process.env.BLOB_READ_WRITE_TOKEN }), prefix: 'project-videos' },
+    },
+  })],
 })
