@@ -26,8 +26,8 @@ export function ProjectPortfolio({ projects, services, selectedCategory, selecte
   }
   return <section className="section project-portfolio"><div className="wrap">
     <div className="portfolio-intro">
-      <div><Eyebrow>UNSERE ARBEITEN IN BILDERN</Eyebrow><h2>Vom ersten Handgriff<br/>bis zum Ergebnis.</h2></div>
-      <div><p>Hier finden Sie Einblicke in ausgeführte Arbeiten von Levent Garten. Fotos zeigen die Details, Videos den Ablauf. Zu jedem Projekt gehört die Geschichte dahinter: die Ausgangssituation, die vereinbarten Aufgaben und das Ergebnis.</p><p>Alle Projektaufnahmen stammen von realen Einsätzen. Die künstlich erzeugten Garteninspirationen auf anderen Seiten gehören nicht zu dieser Galerie.</p></div>
+      <div><Eyebrow>UNSERE ARBEITEN IN BILDERN</Eyebrow><h2>Unsere Arbeiten.<br/>Aus nächster Nähe.</h2></div>
+      <div><p>Hier finden Sie Einblicke in ausgeführte Arbeiten von Levent Garten. Fotos zeigen Details, Videos vermitteln einen räumlichen Eindruck. Kurze Beschreibungen erläutern die gezeigten Bereiche.</p><p>Alle Projektaufnahmen stammen von realen Einsätzen. Die künstlich erzeugten Garteninspirationen auf anderen Seiten gehören nicht zu dieser Galerie.</p></div>
     </div>
     {visible.some(project => isLocalPortfolioProject(project, preview)) && <PortfolioDraftNotice/>}
     <div className="portfolio-formats" aria-label="Einblicke in unsere Projekte">

@@ -15,7 +15,11 @@ const csp = [
 export default withPayload({
   poweredByHeader: false,
   devIndicators: false,
-  images: { formats: ['image/avif', 'image/webp'], qualities: [75, 90] },
+  images: { formats: ['image/avif', 'image/webp'], qualities: [75, 90], localPatterns: [
+    { pathname: '/**', search: '' },
+    { pathname: '/api/media/file/**', search: '?prefix=media' },
+    { pathname: '/api/media/file/**', search: '?prefix=public-media' },
+  ] },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'Content-Security-Policy', value: csp },
