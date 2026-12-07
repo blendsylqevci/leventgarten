@@ -1,31 +1,36 @@
 .site-header { background: #142118; }
 .site-header.is-scrolled { background: #101a12; }
-.desktop-nav { gap: clamp(16px, 1.7vw, 25px); }
-.desktop-nav > a, .desktop-nav > button { font-size: 14px; font-weight: 600; color: #f4f6ef; white-space: nowrap; }
+.desktop-nav { gap: clamp(16px, 1.5vw, 22px); }
+.desktop-nav > a, .desktop-nav > button { font-size: 1rem; font-weight: 600; color: #f4f6ef; white-space: nowrap; }
 .desktop-nav > button svg { width: 16px; height: 16px; transition: transform .2s; }
 .desktop-nav > button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.header-cta { font-size: 13px; font-weight: 600; }
-.mega-links a { font-size: 15px; font-weight: 550; }
+.header-cta { font-size: 1rem; font-weight: 600; }
+.mega-links a { font-size: 1.0625rem; font-weight: 550; }
 .mobile-panel nav > a, .mobile-panel summary { font-weight: 600; }
-.mobile-panel details > a { font-size: 16px; font-weight: 500; }
+.mobile-panel details > a { font-size: 1.0625rem; font-weight: 500; }
 @media (min-width: 951px) and (max-width: 1220px) {
   .header-inner { width: calc(100% - 48px); gap: 18px; }
   .header-inner .brand { gap: 8px; }
   .header-inner .brand > span { font-size: 20px; }
   .header-inner .brand > svg { width: 31px; }
   .desktop-nav { gap: 16px; }
-  .desktop-nav > a, .desktop-nav > button { font-size: 14px; }
-  .header-cta { padding: 13px 14px; gap: 10px; font-size: 12px; }
+  .desktop-nav > a, .desktop-nav > button { font-size: 1rem; }
+  .header-cta { padding: 13px 14px; gap: 10px; font-size: 1rem; }
 }
-@media (min-width: 951px) and (max-width: 1050px) {
+@media (min-width: 951px) and (max-width: 1200px) {
   .desktop-nav { display: none; }
   .mobile-menu-toggle { display: block; padding: 10px; }
   .header-cta { margin-left: auto; }
   .mega-menu { display: none; }
 }
-.contact-info .contact-alternative { font-size: 14px; margin-top: -14px; }
+@media (max-width: 700px) {
+  .header-cta { display: none; }
+  .mobile-menu-toggle { margin-left: auto; width: 44px; }
+}
+.contact-info .contact-alternative { font-size: 1rem; margin-top: -14px; }
 .contact-info .contact-method { display: grid; gap: 1px; }
-.contact-method small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.contact-method small { font-size: .9375rem; font-weight: 500; color: var(--muted); }
 .footer .contact-method small { color: #bdcbb1; }
+.footer-contact { min-width: 0; }
 .form-card fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .form-card fieldset:disabled { opacity: .7; }
